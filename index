@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Contraproposta — Agência de Tráfego</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --dark: #111827;
+      --blue: #2563eb;
+      --green-bg: #dcfce7;
+      --green: #166534;
+      --red-bg: #fee2e2;
+      --red: #991b1b;
+      --yellow: #fef3c7;
+      --shadow: 0 12px 30px rgba(17, 24, 39, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #eef2ff 0%, var(--bg) 260px);
+      padding: 28px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: var(--dark);
+      color: white;
+      padding: 26px;
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #d1d5db;
+      max-width: 850px;
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      background: var(--yellow);
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .14);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: #f9fafb;
+    }
+
+    .kpi .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .kpi .value {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+
+    th, td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    th {
+      background: #374151;
+      color: white;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .tiers td {
+      vertical-align: middle;
+    }
+
+    .tiers input {
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+
+    .positive {
+      background: var(--green-bg);
+      color: var(--green);
+      font-weight: 800;
+      border-radius: 8px;
+      display: inline-block;
+      padding: 4px 8px;
+    }
+
+    .negative {
+      background: var(--red-bg);
+      color: var(--red);
+      font-weight: 800;
+      border-radius: 8px;
+      display: inline-block;
+      padding: 4px 8px;
+    }
+
+    .note {
+      padding: 14px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 16px;
+      color: #1e3a8a;
+      line-height: 1.45;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 0;
+      background: var(--dark);
+      color: white;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 210px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 12px;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+
+    @media (max-width: 900px) {
+      body { padding: 16px; }
+      .grid { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: 1fr 1fr; }
+      .inputs { grid-template-columns: 1fr; }
+      .card { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>Simulador de contraproposta — Agência de tráfego</h1>
+      <p>
+        Modelo para testar um fee fixo de R$ 3.500 com bônus de performance até R$ 3.000.
+        A margem de 12% é tratada como lucro líquido já considerando Ads e a agência antiga.
+      </p>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Entradas editáveis</h2>
+        <div class="inputs">
+          <div>
+            <label>Faturamento base</label>
+            <input id="baseRevenue" type="number" step="0.01" value="94405.66" />
+          </div>
+          <div>
+            <label>Investimento Ads base</label>
+            <input id="baseAds" type="number" step="0.01" value="21600" />
+          </div>
+          <div>
+            <label>Margem líquida atual</label>
+            <input id="netMargin" type="number" step="0.01" value="12" />
+          </div>
+          <div>
+            <label>Fee agência antiga</label>
+            <input id="oldFee" type="number" step="0.01" value="4000" />
+          </div>
+          <div>
+            <label>Fee fixo nova proposta</label>
+            <input id="newFixedFee" type="number" step="0.01" value="3500" />
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="label">ROAS base</div>
+            <div class="value" id="kpiRoas">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Lucro base</div>
+            <div class="value" id="kpiBaseProfit">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Margem antes de Ads/fee</div>
+            <div class="value" id="kpiPreMargin">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Fee máximo</div>
+            <div class="value" id="kpiMaxFee">—</div>
+          </div>
+        </div>
+
+        <div class="note">
+          Fórmula central: lucro estimado = faturamento × margem antes de Ads/fee − Ads − fee total.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Faixas de bônus <span class="pill">editável</span></h2>
+        <table class="tiers">
+          <thead>
+            <tr>
+              <th>Faixa</th>
+              <th>Evolução %</th>
+              <th>Bônus R$</th>
+              <th>Fee total</th>
+            </tr>
+          </thead>
+          <tbody id="tiersBody"></tbody>
+        </table>
+
+        <div class="buttons">
+          <button onclick="addTier()">Adicionar faixa</button>
+          <button class="secondary" onclick="resetDefaults()">Restaurar padrão</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Cenário 1 — Crescer faturamento mantendo ROAS</h2>
+      <p class="small">Aqui o faturamento cresce, mas o investimento em Ads cresce na mesma proporção.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Evolução</th>
+            <th>Faturamento</th>
+            <th>Ads</th>
+            <th>ROAS</th>
+            <th>Bônus</th>
+            <th>Fee total</th>
+            <th>Lucro a mais vs maio</th>
+          </tr>
+        </thead>
+        <tbody id="scenario1"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Cenário 2 — Melhorar ROAS mantendo mesmo orçamento</h2>
+      <p class="small">Aqui o investimento em Ads fica igual e o ganho vem de eficiência.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Evolução ROAS</th>
+            <th>Faturamento</th>
+            <th>Ads</th>
+            <th>Novo ROAS</th>
+            <th>Bônus</th>
+            <th>Fee total</th>
+            <th>Lucro a mais vs maio</th>
+          </tr>
+        </thead>
+        <tbody id="scenario2"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Texto automático para contraproposta</h2>
+      <textarea id="proposalText"></textarea>
+      <div class="buttons">
+        <button onclick="copyProposal()">Copiar texto</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let tiers = [
+      { pct: 0, bonus: 0 },
+      { pct: 10, bonus: 1000 },
+      { pct: 20, bonus: 2000 },
+      { pct: 30, bonus: 3000 }
+    ];
+
+    const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+    const pctFmt = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 1 });
+
+    function val(id) {
+      return Number(document.getElementById(id).value || 0);
+    }
+
+    function calcBase() {
+      const baseRevenue = val("baseRevenue");
+      const baseAds = val("baseAds");
+      const netMargin = val("netMargin") / 100;
+      const oldFee = val("oldFee");
+      const newFixedFee = val("newFixedFee");
+      const baseRoas = baseAds > 0 ? baseRevenue / baseAds : 0;
+      const baseProfit = baseRevenue * netMargin;
+      const preAdsFeeMargin = baseRevenue > 0 ? (baseProfit + baseAds + oldFee) / baseRevenue : 0;
+      const maxBonus = Math.max(...tiers.map(t => Number(t.bonus || 0)));
+      return { baseRevenue, baseAds, netMargin, oldFee, newFixedFee, baseRoas, baseProfit, preAdsFeeMargin, maxBonus };
+    }
+
+    function formatDelta(value) {
+      const cls = value >= 0 ? "positive" : "negative";
+      return `<span class="${cls}">${money.format(value)}</span>`;
+    }
+
+    function renderTiers() {
+      const { newFixedFee } = calcBase();
+      const body = document.getElementById("tiersBody");
+      body.innerHTML = tiers.map((t, i) => `
+        <tr>
+          <td>Faixa ${i + 1}</td>
+          <td><input type="number" value="${t.pct}" step="1" onchange="updateTier(${i}, 'pct', this.value)" /></td>
+          <td><input type="number" value="${t.bonus}" step="100" onchange="updateTier(${i}, 'bonus', this.value)" /></td>
+          <td>${money.format(newFixedFee + Number(t.bonus || 0))}</td>
+        </tr>
+      `).join("");
+    }
+
+    function updateTier(index, field, value) {
+      tiers[index][field] = Number(value || 0);
+      renderAll();
+    }
+
+    function addTier() {
+      tiers.push({ pct: 40, bonus: 4000 });
+      renderAll();
+    }
+
+    function resetDefaults() {
+      tiers = [
+        { pct: 0, bonus: 0 },
+        { pct: 10, bonus: 1000 },
+        { pct: 20, bonus: 2000 },
+        { pct: 30, bonus: 3000 }
+      ];
+      renderAll();
+    }
+
+    function renderScenarios() {
+      const b = calcBase();
+      const sorted = [...tiers].sort((a, z) => Number(a.pct) - Number(z.pct));
+
+      document.getElementById("scenario1").innerHTML = sorted.map(t => {
+        const evo = Number(t.pct || 0) / 100;
+        const bonus = Number(t.bonus || 0);
+        const revenue = b.baseRevenue * (1 + evo);
+        const ads = b.baseAds * (1 + evo);
+        const feeTotal = b.newFixedFee + bonus;
+        const profit = revenue * b.preAdsFeeMargin - ads - feeTotal;
+        const delta = profit - b.baseProfit;
+        const roas = ads > 0 ? revenue / ads : 0;
+        return `
+          <tr>
+            <td>${pctFmt.format(t.pct)}%</td>
+            <td>${money.format(revenue)}</td>
+            <td>${money.format(ads)}</td>
+            <td>${roas.toFixed(2).replace(".", ",")}</td>
+            <td>${money.format(bonus)}</td>
+            <td>${money.format(feeTotal)}</td>
+            <td>${formatDelta(delta)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("scenario2").innerHTML = sorted.map(t => {
+        const evo = Number(t.pct || 0) / 100;
+        const bonus = Number(t.bonus || 0);
+        const revenue = b.baseRevenue * (1 + evo);
+        const ads = b.baseAds;
+        const feeTotal = b.newFixedFee + bonus;
+        const profit = revenue * b.preAdsFeeMargin - ads - feeTotal;
+        const delta = profit - b.baseProfit;
+        const roas = ads > 0 ? revenue / ads : 0;
+        return `
+          <tr>
+            <td>${pctFmt.format(t.pct)}%</td>
+            <td>${money.format(revenue)}</td>
+            <td>${money.format(ads)}</td>
+            <td>${roas.toFixed(2).replace(".", ",")}</td>
+            <td>${money.format(bonus)}</td>
+            <td>${money.format(feeTotal)}</td>
+            <td>${formatDelta(delta)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderKpis() {
+      const b = calcBase();
+      document.getElementById("kpiRoas").textContent = b.baseRoas.toFixed(2).replace(".", ",");
+      document.getElementById("kpiBaseProfit").textContent = money.format(b.baseProfit);
+      document.getElementById("kpiPreMargin").textContent = (b.preAdsFeeMargin * 100).toFixed(1).replace(".", ",") + "%";
+      document.getElementById("kpiMaxFee").textContent = money.format(b.newFixedFee + b.maxBonus);
+    }
+
+    function renderProposal() {
+      const b = calcBase();
+      const sorted = [...tiers].sort((a, z) => Number(a.pct) - Number(z.pct));
+      const lines = sorted
+        .filter(t => Number(t.bonus || 0) > 0)
+        .map(t => `• +${pctFmt.format(t.pct)}% de evolução real: +${money.format(Number(t.bonus || 0))}`)
+        .join("\n");
+
+      document.getElementById("proposalText").value =
+`Pessoal, gostei da proposta e vejo valor no escopo apresentado.
+
+Para viabilizar a entrada, queria propor um modelo com fixo menor e remuneração variável por resultado:
+
+• Fee fixo mensal: ${money.format(b.newFixedFee)}
+• Bônus de performance: até ${money.format(b.maxBonus)}/mês
+• Remuneração máxima possível: ${money.format(b.newFixedFee + b.maxBonus)}/mês
+
+Usaríamos maio como baseline inicial:
+
+• Faturamento: ${money.format(b.baseRevenue)}
+• Investimento em mídia: ${money.format(b.baseAds)}
+• ROAS base: ${b.baseRoas.toFixed(2).replace(".", ",")}
+
+Sugestão de bônus:
+
+${lines}
+
+O ponto principal para mim é que o bônus esteja vinculado a ganho incremental real, e não apenas a aumento de faturamento por aumento proporcional de verba.
+
+A preferência seria medir por evolução de ROAS/MER mantendo o investimento próximo ao baseline. Caso haja aumento de verba, o resultado precisa manter pelo menos o ROAS base e demonstrar ganho real para a operação.`;
+    }
+
+    function copyProposal() {
+      const area = document.getElementById("proposalText");
+      area.select();
+      document.execCommand("copy");
+    }
+
+    function renderAll() {
+      renderTiers();
+      renderKpis();
+      renderScenarios();
+      renderProposal();
+    }
+
+    ["baseRevenue", "baseAds", "netMargin", "oldFee", "newFixedFee"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderAll);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
